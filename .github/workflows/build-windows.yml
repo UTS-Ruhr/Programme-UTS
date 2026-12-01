@@ -1,4 +1,4 @@
-name: Windows-Build (Rechnungsscanner .exe)
+name: Windows-Build (Rechnungsscanner + Auftragsverarbeitung .exe)
 
 on:
   push:
@@ -58,6 +58,12 @@ jobs:
           pyinstaller rechnungsscanner.spec
         shell: pwsh
 
+      - name: Auftragsverarbeitung .exe bauen
+        run: |
+          $ErrorActionPreference = "Stop"
+          pyinstaller auftragsverarbeitung.spec
+        shell: pwsh
+
       - name: Eingebettetes Tesseract im Build pruefen
         run: |
           $ErrorActionPreference = "Stop"
@@ -79,4 +85,11 @@ jobs:
         with:
           name: Rechnungsscanner-Windows
           path: dist/Rechnungsscanner/
+          retention-days: 30
+
+      - name: Auftragsverarbeitung als Download bereitstellen
+        uses: actions/upload-artifact@v4
+        with:
+          name: Auftragsverarbeitung-Windows
+          path: dist/Auftragsverarbeitung/
           retention-days: 30
