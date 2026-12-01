@@ -11,7 +11,7 @@
 from pathlib import Path
 
 vendor_tesseract = Path("vendor/tesseract")
-extra_datas = []
+extra_datas = [("installer/auftragsverarbeitung.ico", ".")]
 if vendor_tesseract.exists():
     extra_datas.append((str(vendor_tesseract), "tesseract"))
 
@@ -45,6 +45,7 @@ exe = EXE(
     target_arch=None,
     codesign_identity=None,
     entitlements_file=None,
+    icon="installer/auftragsverarbeitung.ico",
 )
 
 coll = COLLECT(

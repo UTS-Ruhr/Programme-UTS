@@ -3,7 +3,15 @@ name: Windows-Build (Rechnungsscanner + Auftragsverarbeitung .exe)
 on:
   push:
     branches: ["**"]
-  workflow_dispatch: {}
+  workflow_dispatch:
+    inputs:
+      release:
+        description: "Setup als GitHub-Release veroeffentlichen (Version aus auftragsverarbeitung/__init__.py)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
 
 jobs:
   build:
@@ -78,6 +86,59 @@ jobs:
         run: |
           $ErrorActionPreference = "Stop"
           pytest
+        shell: pwsh
+
+      - name: Version ermitteln
+        id: version
+        run: |
+          $ErrorActionPreference = "Stop"
+          $version = python -c "import auftragsverarbeitung; print(auftragsverarbeitung.__version__)"
+          "version=$version" >> $env:GITHUB_OUTPUT
+          Write-Host "Version: $version"
+        shell: pwsh
+
+      - name: Inno Setup installieren
+        run: |
+          $ErrorActionPreference = "Stop"
+          if (-not (Test-Path "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe")) {
+            choco install innosetup -y --no-progress
+          }
+        shell: pwsh
+
+      - name: Installationsprogramm bauen
+        run: |
+          $ErrorActionPreference = "Stop"
+          & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" "/DMyAppVersion=${{ steps.version.outputs.version }}" installer\auftragsverarbeitung.iss
+          if ($LASTEXITCODE -ne 0) { Write-Error "Inno Setup ist fehlgeschlagen." }
+          Get-ChildItem dist\installer
+        shell: pwsh
+
+      - name: Installationsprogramm als Download bereitstellen
+        uses: actions/upload-artifact@v4
+        with:
+          name: Auftragsverarbeitung-Setup
+          path: dist/installer/*.exe
+          retention-days: 30
+
+      - name: GitHub-Release veroeffentlichen
+        if: github.event_name == 'workflow_dispatch' && inputs.release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $ErrorActionPreference = "Stop"
+          $version = "${{ steps.version.outputs.version }}"
+          $tag = "auftragsverarbeitung-v$version"
+          $setup = "dist\installer\Auftragsverarbeitung-Setup-$version.exe"
+          $notes = @"
+          Installationsprogramm der UTS Auftragsverarbeitung, Version $version.
+
+          1. Auftragsverarbeitung-Setup-$version.exe herunterladen und doppelklicken.
+          2. Falls Windows warnt ("Der Computer wurde durch Windows geschuetzt"): Weitere Informationen -> Trotzdem ausfuehren.
+          3. Programm ueber Startmenue oder Desktop-Verknuepfung starten.
+
+          Ein Update installiert man einfach ueber die alte Version - Einstellungen und Stammdaten bleiben erhalten.
+          "@
+          gh release create $tag $setup --target "${{ github.sha }}" --title "Auftragsverarbeitung $version" --notes $notes
         shell: pwsh
 
       - name: Build als Download bereitstellen

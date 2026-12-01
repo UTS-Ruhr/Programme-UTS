@@ -154,8 +154,25 @@ angepasst werden.
 
 Die Einstellungen liegen unter `%APPDATA%\Auftragsverarbeitung\config.json`.
 
-## Start
+## Download und Installation
 
-- Fertige .exe: GitHub → **Actions** → neuester Lauf → Artifact
-  **Auftragsverarbeitung-Windows** → `Auftragsverarbeitung.exe`.
-- Aus dem Quellcode: `python app_auftrag.py`
+1. Auf GitHub unter **Releases** (rechte Seite der Repository-Startseite) die
+   neueste Version **Auftragsverarbeitung** öffnen und
+   `Auftragsverarbeitung-Setup-<Version>.exe` herunterladen. Dafür ist keine
+   Anmeldung nötig.
+2. Setup doppelklicken. Administratorrechte sind nicht nötig. Warnt Windows
+   („Der Computer wurde durch Windows geschützt“), auf *Weitere Informationen →
+   Trotzdem ausführen* klicken. Die Warnung kommt, weil das Programm nicht
+   digital signiert ist.
+3. Starten über das Startmenü oder die Desktop-Verknüpfung. Deinstallieren über
+   *Windows-Einstellungen → Apps*.
+
+Updates: Das neue Setup einfach über die alte Version installieren. Einstellungen
+und Stammdaten bleiben erhalten.
+
+**Neue Version veröffentlichen** (für Entwickler): Versionsnummer in
+`auftragsverarbeitung/__init__.py` erhöhen, pushen, dann unter **Actions →
+Windows-Build → Run workflow** den Branch wählen und „Setup als
+GitHub-Release veröffentlichen“ anhaken.
+
+Aus dem Quellcode starten: `python app_auftrag.py`

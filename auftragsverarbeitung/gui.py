@@ -14,6 +14,7 @@ from datetime import datetime
 from pathlib import Path
 from tkinter import filedialog, messagebox, ttk
 
+from . import __version__
 from . import config as cfg
 from . import datev_export, eingang, workflow
 from .models import Auftrag, Position
@@ -392,12 +393,24 @@ class SettingsDialog(tk.Toplevel):
 class MainWindow(tk.Tk):
     def __init__(self):
         super().__init__()
-        self.title("Auftragsverarbeitung – Umformtechnik Stade")
+        self.title(f"Auftragsverarbeitung {__version__} – Umformtechnik Stade")
+        self._set_icon()
         self.geometry("720x360")
         self.config_data = cfg.load_config()
         self._build_menu()
         self._build_widgets()
         self._update_status()
+
+    def _set_icon(self):
+        base = Path(getattr(sys, "_MEIPASS", Path(__file__).resolve().parent.parent))
+        for kandidat in (base / "auftragsverarbeitung.ico",
+                         base / "installer" / "auftragsverarbeitung.ico"):
+            if kandidat.exists() and sys.platform.startswith("win"):
+                try:
+                    self.iconbitmap(default=str(kandidat))
+                except tk.TclError:
+                    pass
+                return
 
     def _build_menu(self):
         menu = tk.Menu(self)
